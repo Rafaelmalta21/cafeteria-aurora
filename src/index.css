@@ -1,0 +1,325 @@
+@import "tailwindcss";
+
+@theme {
+  --color-creme-50: #FFFDF8;
+  --color-creme-100: #FFF4E5;
+  --color-creme-200: #FCE8CC;
+  --color-creme-300: #F8D7A0;
+  --color-creme-400: #F2C06E;
+  --color-creme-500: #EBA343;
+
+  --color-terracota-50: #FDF0ED;
+  --color-terracota-100: #F9E0DB;
+  --color-terracota-200: #F1C0B6;
+  --color-terracota-300: #E59480;
+  --color-terracota-400: #D66B50;
+  --color-terracota-500: #C74A2E;
+  --color-terracota-600: #A83D26;
+  --color-terracota-700: #873120;
+
+  --color-verde-50: #F0F7F0;
+  --color-verde-100: #DCEFD8;
+  --color-verde-200: #BADFB2;
+  --color-verde-300: #8FC786;
+  --color-verde-400: #65A85A;
+  --color-verde-500: #4A8C3E;
+  --color-verde-600: #3D7032;
+  --color-verde-700: #325629;
+
+  --color-marrom-50: #F5F0EB;
+  --color-marrom-100: #E8DDD6;
+  --color-marrom-200: #D1B8AA;
+  --color-marrom-300: #B58D7A;
+  --color-marrom-400: #9B6B56;
+  --color-marrom-500: #85523D;
+  --color-marrom-600: #6E4332;
+  --color-marrom-700: #583629;
+  --color-marrom-800: #472D22;
+  --color-marrom-900: #3A271E;
+
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --animate-spin: spin 1s linear infinite;
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-marrom-200);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-creme-50);
+    color: var(--color-marrom-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: var(--color-terracota-300);
+    color: white;
+  }
+}
+
+@layer utilities {
+  .container-admin {
+    margin-inline: auto;
+    max-width: 80rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-admin { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .container-admin { padding-inline: 2rem; }
+  }
+
+  .card-admin {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    border: 1px solid var(--color-marrom-100);
+    overflow: hidden;
+    transition-property: box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .card-admin:hover {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: white;
+    background-color: var(--color-terracota-500);
+    border-radius: 0.5rem;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .btn-primary:hover {
+    background-color: var(--color-terracota-600);
+  }
+  .btn-primary:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-terracota-500);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-marrom-700);
+    background-color: white;
+    border: 1px solid var(--color-marrom-200);
+    border-radius: 0.5rem;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .btn-secondary:hover {
+    background-color: var(--color-marrom-50);
+  }
+  .btn-secondary:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-marrom-400);
+  }
+  .btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-marrom-600);
+    border-radius: 0.5rem;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .btn-ghost:hover {
+    background-color: var(--color-marrom-100);
+  }
+  .btn-ghost:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-marrom-400);
+  }
+  .btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .input-field {
+    width: 100%;
+    padding-inline: 0.75rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    color: var(--color-marrom-900);
+    background-color: white;
+    border: 1px solid var(--color-marrom-200);
+    border-radius: 0.5rem;
+    transition-property: box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .input-field::placeholder {
+    color: var(--color-marrom-400);
+  }
+  .input-field:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-terracota-500);
+    border-color: transparent;
+  }
+
+  .label-field {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-marrom-700);
+    margin-bottom: 0.375rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.625rem;
+    padding-block: 0.125rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .badge-success {
+    background-color: var(--color-verde-100);
+    color: var(--color-verde-700);
+  }
+
+  .badge-warning {
+    background-color: #FEF3C7;
+    color: #B45309;
+  }
+
+  .badge-danger {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+  }
+
+  .badge-info {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-marrom-600);
+    border-radius: 0.5rem;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .sidebar-link:hover {
+    background-color: var(--color-marrom-50);
+    color: var(--color-marrom-900);
+  }
+
+  .sidebar-link-active {
+    background-color: var(--color-terracota-50);
+    color: var(--color-terracota-700);
+    font-weight: 600;
+  }
+
+  .stat-card {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    border: 1px solid var(--color-marrom-100);
+    overflow: hidden;
+    padding: 1.5rem;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .table-admin {
+    width: 100%;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .table-admin th {
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    color: var(--color-marrom-500);
+    background-color: var(--color-marrom-50);
+    border-bottom: 1px solid var(--color-marrom-100);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+  }
+
+  .table-admin td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-marrom-100);
+    color: var(--color-marrom-900);
+  }
+
+  .table-admin tr:hover td {
+    background-color: var(--color-marrom-50 / 0.5);
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--color-marrom-900);
+  }
+
+  .page-subtitle {
+    color: var(--color-marrom-500);
+    margin-top: 0.25rem;
+  }
+}

@@ -1,0 +1,213 @@
+import { useState, useEffect } from 'react'
+import {
+  TrendingUp,
+  TrendingDown,
+  Users,
+  ShoppingBag,
+  Gift,
+  Coffee,
+  Clock,
+  ArrowUpRight,
+  ArrowDownRight,
+  MoreHorizontal,
+} from 'lucide-react'
+import { clsx } from 'clsx'
+import StatCard from '../../components/admin/StatCard'
+import RecentActivity from '../../components/admin/RecentActivity'
+import TopProducts from '../../components/admin/TopProducts'
+import ChartArea from '../../components/admin/ChartArea'
+
+// Mock data para o dashboard
+const mockStats = [
+  {
+    id: 'vendas',
+    title: 'Vendas Hoje',
+    value: 'R$ 2.847,50',
+    change: '+12.5%',
+    changeType: 'increase',
+    icon: ShoppingBag,
+    color: 'terracota',
+    trend: [45, 52, 38, 65, 78, 82, 95],
+  },
+  {
+    id: 'pedidos',
+    title: 'Pedidos Hoje',
+    value: '147',
+    change: '+8.2%',
+    changeType: 'increase',
+    icon: Coffee,
+    color: 'verde',
+    trend: [12, 18, 15, 22, 28, 25, 27],
+  },
+  {
+    id: 'clientes',
+    title: 'Clientes Ativos',
+    value: '1.234',
+    change: '+3.1%',
+    changeType: 'increase',
+    icon: Users,
+    color: 'azul',
+    trend: [1100, 1120, 1150, 1180, 1200, 1220, 1234],
+  },
+  {
+    id: 'fidelidade',
+    title: 'Resgates Fidelidade',
+    value: '23',
+    change: '-2.1%',
+    changeType: 'decrease',
+    icon: Gift,
+    color: 'amarelo',
+    trend: [18, 22, 25, 28, 24, 26, 23],
+  },
+]
+
+const mockRecentActivity = [
+  { id: 1, type: 'venda', description: 'Venda realizada - Pedido #1247', value: 'R$ 42,50', time: '2 min atrás', status: 'success' },
+  { id: 2, type: 'cliente', description: 'Novo cliente cadastrado', value: 'Maria Silva', time: '15 min atrás', status: 'info' },
+  { id: 3, type: 'fidelidade', description: 'Resgate de recompensa', value: 'Café Grátis - 100 pts', time: '32 min atrás', status: 'warning' },
+  { id: 4, type: 'venda', description: 'Venda realizada - Pedido #1246', value: 'R$ 28,00', time: '1 hora atrás', status: 'success' },
+  { id: 4, type: 'estoque', description: 'Alerta de estoque baixo', value: 'Grãos Premium (12 un)', time: '2 horas atrás', status: 'danger' },
+  { id: 5, type: 'cliente', description: 'Aniversariante do dia', value: 'João Santos - 10% off', time: '3 horas atrás', status: 'info' },
+]
+
+const mockTopProducts = [
+  { id: 1, name: 'Espresso', category: 'Cafés', sold: 89, revenue: 'R$ 889,10', trend: 'up' },
+  { id: 2, name: 'Cappuccino', category: 'Cafés', sold: 67, revenue: 'R$ 804,00', trend: 'up' },
+  { id: 3, name: 'Pão de Queijo', category: 'Salgados', sold: 54, revenue: 'R$ 432,00', trend: 'stable' },
+  { id: 4, name: 'Latte', category: 'Cafés', sold: 43, revenue: 'R$ 516,00', trend: 'down' },
+  { id: 5, name: 'Croissant', category: 'Doces', sold: 38, revenue: 'R$ 456,00', trend: 'up' },
+  { id: 6, name: 'Mocha', category: 'Cafés', sold: 29, revenue: 'R$ 406,00', trend: 'stable' },
+]
+
+export default function Dashboard() {
+  const [selectedPeriod, setSelectedPeriod] = useState('today')
+  const [stats] = useState(mockStats)
+  const [recentActivity] = useState(mockRecentActivity)
+  const [topProducts] = useState(mockTopProducts)
+
+  const periods = [
+    { value: 'today', label: 'Hoje' },
+    { value: 'week', label: 'Últimos 7 dias' },
+    { value: 'month', label: 'Últimos 30 dias' },
+    { value: 'year', label: 'Últimos 12 meses' },
+  ]
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="page-header flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-subtitle">Visão geral do desempenho da cafeteria</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedPeriod}
+            onChange={(e) => setSelectedPeriod(e.target.value)}
+            className="input-field w-auto px-3 py-2 text-sm"
+            aria-label="Período do relatório"
+          >
+            {periods.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        {stats.map((stat) => (
+          <StatCard key={stat.id} stat={stat} />
+        ))}
+      </div>
+
+      {/* Charts & Tables */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Vendas Chart */}
+        <div className="card-admin">
+          <div className="p-6 border-b border-marrom-100">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Hora</h2>
+              <span className="text-xs text-marrom-500 bg-marrom-50 px-2 py-1 rounded-full">Atualizado agora</span>
+            </div>
+          </div>
+          <div className="p-6 h-72">
+            <ChartArea
+              data={[
+                { hour: '06h', sales: 12 },
+                { hour: '08h', sales: 28 },
+                { hour: '10h', sales: 45 },
+                { hour: '12h', sales: 67 },
+                { hour: '14h', sales: 52 },
+                { hour: '16h', sales: 38 },
+                { hour: '18h', sales: 41 },
+                { hour: '20h', sales: 25 },
+              ]}
+              color="terracota"
+              height={200}
+            />
+          </div>
+        </div>
+
+        {/* Categorias Chart */}
+        <div className="card-admin">
+          <div className="p-6 border-b border-marrom-100">
+            <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Categoria</h2>
+          </div>
+          <div className="p-6 h-72">
+            <CategoryChart />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Activity */}
+        <RecentActivity activities={recentActivity} />
+
+        {/* Top Products */}
+        <TopProducts products={topProducts} />
+      </div>
+    </div>
+  )
+}
+
+// Componente simples de gráfico de categorias
+function CategoryChart() {
+  const categories = [
+    { name: 'Cafés', value: 45, color: 'terracota' },
+    { name: 'Doces', value: 25, color: 'amarelo' },
+    { name: 'Salgados', value: 18, color: 'verde' },
+    { name: 'Bebidas Geladas', value: 12, color: 'azul' },
+  ]
+
+  const total = categories.reduce((sum, cat) => sum + cat.value, 0)
+
+  return (
+    <div className="space-y-4">
+      {categories.map((cat) => (
+        <div key={cat.name} className="space-y-1">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium text-marrom-900">{cat.name}</span>
+            <span className="text-marrom-500">{cat.value}%</span>
+          </div>
+          <div className="h-2 bg-marrom-100 rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-1000"
+              style={{
+                width: `${cat.value}%`,
+                backgroundColor: `var(--color-${cat.color}-500)`,
+              }}
+            />
+          </div>
+        </div>
+      ))}
+      <div className="pt-4 border-t border-marrom-100 flex items-center justify-between text-sm">
+        <span className="text-marrom-500">Total de vendas</span>
+        <span className="font-medium text-marrom-900">{total}%</span>
+      </div>
+    </div>
+  )
+}
