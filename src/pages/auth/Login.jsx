@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Coffee, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { clsx } from 'clsx'
+import { storeConfig } from '../../config/store'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -12,6 +13,10 @@ export default function Login() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
 
+  // Demo credentials from config
+  const demoEmail = import.meta.env.VITE_DEMO_EMAIL || 'admin@cafeaurora.com'
+  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || '123456'
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -20,13 +25,12 @@ export default function Login() {
     // Simulação de autenticação
     await new Promise((resolve) => setTimeout(resolve, 1500))
 
-    // Credenciais demo: admin@cafeaurora.com / 123456
-    if (email === 'admin@cafeaurora.com' && password === '123456') {
+    if (email === demoEmail && password === demoPassword) {
       localStorage.setItem('auth_token', 'demo-token-' + Date.now())
       setSuccess(true)
       setTimeout(() => navigate('/admin/dashboard'), 1000)
     } else {
-      setError('E-mail ou senha incorretos. Use: admin@cafeaurora.com / 123456')
+      setError(`E-mail ou senha incorretos. Use: ${demoEmail} / ${demoPassword}`)
     }
     setLoading(false)
   }
@@ -38,10 +42,10 @@ export default function Login() {
         <div className="card-admin p-8 sm:p-10">
           {/* Logo */}
           <div className="text-center mb-8">
-            <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-terracota-500 mb-4">
+            <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary mb-4">
               <Coffee className="h-8 w-8 text-white" aria-hidden="true" />
             </div>
-            <h1 className="font-display text-2xl font-medium text-marrom-900">Café Aurora</h1>
+            <h1 className="font-display text-2xl font-medium text-marrom-900">{storeConfig.name}</h1>
             <p className="text-marrom-500 mt-1">Painel do Gerente</p>
           </div>
 
@@ -72,14 +76,14 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input-field"
-                placeholder="admin@cafeaurora.com"
+                placeholder={demoEmail}
                 autoComplete="email"
                 required
                 disabled={loading}
                 aria-describedby="email-hint"
               />
               <p id="email-hint" className="mt-1 text-xs text-marrom-400">
-                Use: admin@cafeaurora.com
+                Use: {demoEmail}
               </p>
             </div>
 
@@ -111,14 +115,14 @@ export default function Login() {
                 </button>
               </div>
               <p id="password-hint" className="mt-1 text-xs text-marrom-400">
-                Use: 123456
+                Use: {demoPassword}
               </p>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className={clsx('btn-primary w-full py-3', loading && 'opacity-75')}
+              className={clsx('btn-primary-dynamic w-full py-3', loading && 'opacity-75')}
             >
               {loading ? (
                 <>
@@ -136,10 +140,10 @@ export default function Login() {
             <p className="text-xs font-medium text-marrom-700 mb-2">Credenciais de demonstração:</p>
             <div className="grid grid-cols-2 gap-2 text-xs text-marrom-600 font-mono">
               <div>
-                <span className="text-marrom-400">E-mail:</span> admin@cafeaurora.com
+                <span className="text-marrom-400">E-mail:</span> {demoEmail}
               </div>
               <div>
-                <span className="text-marrom-400">Senha:</span> 123456
+                <span className="text-marrom-400">Senha:</span> {demoPassword}
               </div>
             </div>
           </div>
@@ -147,7 +151,7 @@ export default function Login() {
 
         {/* Footer */}
         <p className="text-center text-sm text-marrom-400 mt-6">
-          © 2024 Café Aurora. Todos os direitos reservados.
+          © {new Date().getFullYear()} {storeConfig.name}. Todos os direitos reservados.
         </p>
       </div>
     </div>

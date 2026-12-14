@@ -72,6 +72,70 @@
 }
 
 @layer utilities {
+  /* Dynamic color utilities - override via JS from storeConfig */
+  .bg-primary { background-color: var(--color-primary, #C74A2E); }
+  .bg-primary-light { background-color: var(--color-primary-light, #E59480); }
+  .bg-primary-dark { background-color: var(--color-primary-dark, #A83D26); }
+  .text-primary { color: var(--color-primary, #C74A2E); }
+  .text-primary-light { color: var(--color-primary-light, #E59480); }
+  .text-primary-dark { color: var(--color-primary-dark, #A83D26); }
+  .border-primary { border-color: var(--color-primary, #C74A2E); }
+  .ring-primary { --tw-ring-color: var(--color-primary, #C74A2E); }
+
+  .bg-secondary { background-color: var(--color-secondary, #4A8C3E); }
+  .bg-secondary-light { background-color: var(--color-secondary-light, #8FC786); }
+  .bg-secondary-dark { background-color: var(--color-secondary-dark, #3D7032); }
+  .text-secondary { color: var(--color-secondary, #4A8C3E); }
+  .border-secondary { border-color: var(--color-secondary, #4A8C3E); }
+
+  .bg-accent { background-color: var(--color-accent, #EBA343); }
+  .text-accent { color: var(--color-accent, #EBA343); }
+
+  /* Focus rings usando cor primária dinâmica */
+  .focus-ring-primary:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-primary, #C74A2E);
+  }
+
+  .btn-primary-dynamic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: white;
+    background-color: var(--color-primary, #C74A2E);
+    border-radius: 0.5rem;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  .btn-primary-dynamic:hover {
+    background-color: var(--color-primary-dark, #A83D26);
+  }
+  .btn-primary-dynamic:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-primary, #C74A2E);
+  }
+  .btn-primary-dynamic:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .sidebar-link-active-dynamic {
+    background-color: var(--color-primary-light, #E59480);
+    color: var(--color-primary-dark, #A83D26);
+    font-weight: 600;
+  }
+
+  .badge-primary {
+    background-color: var(--color-primary-light, #E59480);
+    color: var(--color-primary-dark, #A83D26);
+  }
+
   .container-admin {
     margin-inline: auto;
     max-width: 80rem;

@@ -1,5 +1,5 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   LayoutDashboard,
   Users,
@@ -14,8 +14,10 @@ import {
   Coffee,
   ChevronLeft,
   ChevronRight,
+  Image as ImageIcon,
 } from 'lucide-react'
 import { clsx } from 'clsx'
+import { storeConfig } from '../config/store'
 
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -28,13 +30,42 @@ const navigation = [
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
-  const [darkMode, setDarkMode] = useState(false)
+  const [darkMode, setDarkMode] = useState(() => storeConfig.features.darkModeDefault)
   const navigate = useNavigate()
+
+  // Sync dark mode with localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('darkMode')
+    if (saved !== null) {
+      setDarkMode(JSON.parse(saved))
+    }
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem('darkMode', JSON.stringify(darkMode))
+    if (darkMode) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+  }, [darkMode])
 
   const handleLogout = () => {
     localStorage.removeItem('auth_token')
     navigate('/login')
   }
+
+  // Logo component
+  const Logo = ({ size = 'h-9 w-9', showText = true }) => (
+    <NavLink to="/admin/dashboard" className="flex items-center gap-2" aria-label={`${storeConfig.name} - Início`}>
+      <div className={`flex items-center justify-center rounded-xl bg-primary ${size}`}>
+        <Coffee className="h-5 w-5 text-white" aria-hidden="true" />
+      </div>
+      {showText && sidebarOpen && (
+        <span className="font-display font-medium text-xl text-marrom-900 truncate">{storeConfig.name}</span>
+      )}
+    </NavLink>
+  )
 
   return (
     <div className="min-h-screen bg-creme-50">
@@ -59,14 +90,7 @@ export default function AdminLayout() {
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className={clsx('flex h-16 items-center px-4 border-b border-marrom-100', sidebarOpen ? 'justify-start' : 'justify-center')}>
-            <NavLink to="/admin/dashboard" className="flex items-center gap-2" aria-label="Café Aurora - Início">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-terracota-500">
-                <Coffee className="h-5 w-5 text-white" aria-hidden="true" />
-              </div>
-              {sidebarOpen && (
-                <span className="font-display font-medium text-xl text-marrom-900">Café Aurora</span>
-              )}
-            </NavLink>
+            <Logo size="h-9 w-9" />
           </div>
 
           {/* Navigation */}
@@ -78,7 +102,7 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   clsx(
                     'sidebar-link group',
-                    isActive && 'sidebar-link-active',
+                    isActive && 'sidebar-link-active-dynamic',
                     !sidebarOpen && 'justify-center px-2'
                   )
                 }
@@ -161,6 +185,7 @@ export default function AdminLayout() {
         <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-sm border-b border-marrom-100">
           <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-4">
+              <Logo size="h-8 w-8" showText={false} />
               <h1 className="text-lg font-display font-medium text-marrom-900">
                 Painel do Gerente
               </h1>
@@ -168,11 +193,11 @@ export default function AdminLayout() {
 
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-marrom-50">
-                <Coffee className="h-4 w-4 text-terracota-500" aria-hidden="true" />
-                <span className="text-sm font-medium text-marrom-700">Café Aurora</span>
+                <Coffee className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span className="text-sm font-medium text-marrom-700">{storeConfig.name}</span>
               </div>
-              <div className="w-8 h-8 rounded-full bg-terracota-100 flex items-center justify-center">
-                <span className="text-sm font-medium text-terracota-700">G</span>
+              <div className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center">
+                <span className="text-sm font-medium text-primary-dark">G</span>
               </div>
             </div>
           </div>
