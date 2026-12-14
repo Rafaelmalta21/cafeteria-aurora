@@ -1,3 +1,6 @@
+# ===========================================
+# FRONTEND (React/Vite)
+# ===========================================
 # Dependencies
 node_modules/
 
@@ -49,3 +52,56 @@ coverage/
 
 # Misc
 *.pem
+.vercel
+
+# ===========================================
+# BACKEND (Spring Boot/Java)
+# ===========================================
+# Build output
+backend/target/
+backend/*.jar
+backend/*.war
+backend/*.ear
+
+# Maven
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+
+# Gradle (se usar)
+backend/.gradle/
+backend/gradlew
+backend/gradlew.cmd
+backend/build/
+
+# IDE
+backend/.idea/
+backend/*.iml
+backend/.classpath
+backend/.project
+backend/.settings/
+
+# Environment
+backend/.env
+backend/.env.local
+
+# Logs
+backend/logs/
+backend/*.log
+
+# Test coverage
+backend/target/site/jacoco/
+backend/build/reports/tests/
+
+# Uploads
+backend/uploads/
+
+# Docker
+backend/.dockerignore
+
+# ===========================================
+# DOCKER / INFRA
+# ===========================================
+.docker/
+docker-compose.override.yml
+*.sql.backup

@@ -368,7 +368,7 @@
   }
 
   .table-admin tr:hover td {
-    background-color: var(--color-marrom-50 / 0.5);
+    background-color: rgba(245, 240, 235, 0.5);
   }
 
   .page-header {
