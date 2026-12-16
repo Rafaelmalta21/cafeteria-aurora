@@ -492,4 +492,124 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* ===== DEMO POLISH IMPROVEMENTS ===== */
+
+  /* StatCard hover lift effect */
+  .stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgb(0 0 0 / 0.12), 0 4px 8px -4px rgb(0 0 0 / 0.08);
+  }
+
+  /* Card hover lift */
+  .card-admin {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-admin:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.1), 0 4px 8px -4px rgb(0 0 0 / 0.06);
+  }
+
+  /* Empty state illustrations */
+  .empty-state {
+    @apply flex flex-col items-center justify-center p-12 text-center;
+  }
+  .empty-state-icon {
+    @apply mx-auto mb-4 text-marrom-300;
+  }
+  .empty-state-title {
+    @apply font-display text-lg font-medium text-marrom-900 mb-2;
+  }
+  .empty-state-text {
+    @apply text-marrom-500 mb-4 max-w-sm;
+  }
+
+  /* Shortcuts hint */
+  .shortcuts-hint {
+    @apply fixed bottom-4 right-4 z-40 bg-white/95 backdrop-blur-sm rounded-lg border border-marrom-200 p-3 text-xs text-marrom-500 shadow-lg;
+  }
+  .shortcuts-hint-header {
+    @apply flex items-center gap-2 mb-1;
+  }
+  .shortcuts-hint-grid {
+    @apply grid grid-cols-2 gap-2 text-marrom-600;
+  }
+  .shortcuts-hint-kbd {
+    @apply px-1.5 py-0.5 bg-marrom-100 rounded text-xs font-mono inline-block;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-marrom-50);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-marrom-300);
+    border-radius: 4px;
+    border: 2px solid var(--color-marrom-50);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-marrom-400);
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--color-marrom-50);
+  }
+
+  /* Firefox scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-marrom-300) var(--color-marrom-50);
+  }
+
+  /* Focus visible improvements */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-primary, var(--color-terracota-500));
+    border-radius: 4px;
+  }
+
+  /* Print styles */
+  @media print {
+    .sidebar, .header, .btn, .sidebar-toggle, .shortcuts-hint, .toast-container {
+      display: none !important;
+    }
+    .main-content {
+      margin-left: 0 !important;
+      padding: 0 !important;
+    }
+    .card-admin {
+      box-shadow: none !important;
+      border: 1px solid #ddd !important;
+      break-inside: avoid;
+    }
+    .stat-card {
+      break-inside: avoid;
+    }
+    body {
+      background: white !important;
+    }
+  }
+
+  /* Selection color */
+  ::selection {
+    background-color: var(--color-terracota-300);
+    color: white;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

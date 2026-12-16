@@ -1,5 +1,5 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
-import { useState, useEffect } from 'react'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { useState, useEffect, useCallback } from 'react'
 import {
   LayoutDashboard,
   Users,
@@ -15,9 +15,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
+  Wifi,
+  WifiOff,
+  Search,
+  Command,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { storeConfig } from '../config/store'
+import { useTitle } from '../hooks/useTitle'
+import { useToast } from '../hooks/useToast'
 
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -27,11 +33,27 @@ const navigation = [
   { name: 'Configurações', href: '/admin/configuracoes', icon: Settings },
 ]
 
+const pageTitles = {
+  '/admin/dashboard': 'Dashboard',
+  '/admin/clientes': 'Clientes',
+  '/admin/recompensas': 'Recompensas',
+  '/admin/balcao': 'Balcão',
+  '/admin/configuracoes': 'Configurações',
+}
+
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const [darkMode, setDarkMode] = useState(() => storeConfig.features.darkModeDefault)
+  const [isOnline, setIsOnline] = useState(true)
+  const [mounted, setMounted] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
+  const { updateTitle } = useTitle()
+  const { success, error, warning, info } = useToast()
+
+  // Page transition state
+  const [pageKey, setPageKey] = useState(0)
 
   // Sync dark mode with localStorage
   useEffect(() => {
@@ -49,6 +71,53 @@ export default function AdminLayout() {
       document.documentElement.classList.remove('dark')
     }
   }, [darkMode])
+
+  // Online/offline detection
+  useEffect(() => {
+    const updateOnlineStatus = () => setIsOnline(navigator.onLine)
+    updateOnlineStatus()
+    window.addEventListener('online', updateOnlineStatus)
+    window.addEventListener('offline', updateOnlineStatus)
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus)
+      window.removeEventListener('offline', updateOnlineStatus)
+    }
+  }, [])
+
+  // Update title on route change
+  useEffect(() => {
+    const title = pageTitles[location.pathname] || 'Painel do Gerente'
+    updateTitle(title)
+    // Trigger page transition animation
+    setPageKey(prev => prev + 1)
+  }, [location.pathname, updateTitle])
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Cmd/Ctrl + K -> Focus search (if on page with search)
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        const searchInput = document.querySelector('input[aria-label*="Buscar"], input[placeholder*="Buscar"]')
+        if (searchInput) {
+          searchInput.focus()
+          searchInput.select()
+        }
+      }
+      // Escape -> Close modals/sidebars
+      if (e.key === 'Escape') {
+        if (mobileSidebarOpen) setMobileSidebarOpen(false)
+        // Could also close modals here via a context
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [mobileSidebarOpen])
+
+  // Initial mount for loading splash
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleLogout = () => {
     localStorage.removeItem('auth_token')
@@ -174,6 +243,28 @@ export default function AdminLayout() {
         <Menu className="h-6 w-6 text-marrom-700" aria-hidden="true" />
       </button>
 
+      {/* Online/Offline indicator */}
+      <div className="fixed top-4 right-4 z-50 lg:hidden flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-colors"
+        style={{ backgroundColor: isOnline ? 'var(--color-verde-100)' : 'var(--color-red-100)', color: isOnline ? 'var(--color-verde-700)' : 'var(--color-red-700)' }}
+        role="status"
+        aria-live="polite"
+      >
+        {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
+        <span>{isOnline ? 'Online' : 'Offline'}</span>
+      </div>
+
+      {/* Keyboard shortcut hint (desktop only) */}
+      <div className="hidden lg:fixed bottom-4 right-4 z-40 bg-white/90 backdrop-blur-sm rounded-lg border border-marrom-200 p-3 text-xs text-marrom-500">
+        <div className="flex items-center gap-2 mb-1">
+          <Command className="h-4 w-4" aria-hidden="true" />
+          <span className="font-medium text-marrom-700">Atalhos</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-marrom-600">
+          <div><kbd className="px-1.5 py-0.5 bg-marrom-100 rounded text-xs font-mono">⌘K</kbd> Buscar</div>
+          <div><kbd className="px-1.5 py-0.5 bg-marrom-100 rounded text-xs font-mono">Esc</kbd> Fechar</div>
+        </div>
+      </div>
+
       {/* Main content */}
       <main
         className={clsx(
@@ -203,9 +294,15 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Page content */}
+        {/* Page content with animated transitions */}
         <div className="container-admin py-6 sm:py-8">
-          <Outlet />
+          <div
+            key={pageKey}
+            className="animate-fade-in"
+            role="main"
+          >
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>
