@@ -18,6 +18,7 @@ import StatCard from '../../components/admin/StatCard'
 import RecentActivity from '../../components/admin/RecentActivity'
 import TopProducts from '../../components/admin/TopProducts'
 import ChartArea from '../../components/admin/ChartArea'
+import ChartBar from '../../components/admin/ChartBar'
 import { StatCardSkeleton, ChartSkeleton, TopProductsSkeleton, RecentActivitySkeleton } from '../../components/admin/Skeleton'
 
 // Mock data para o dashboard - Dados realistas de uma cafeteria brasileira
@@ -186,10 +187,11 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="p-6 h-72">
-            <ChartArea
+            <ChartBar
               data={hourlySalesData}
               color="terracota"
               height={200}
+              showValues={true}
             />
           </div>
         </div>
