@@ -184,13 +184,13 @@ export default function Clientes() {
       <div className="card-admin p-4">
         <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
           <div className="flex-1 max-w-md relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-marrom-400" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-marrom-400 search-icon" aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nome, e-mail ou telefone..."
-              className="input-field pl-10"
+              className="input-field input-field-search"
               aria-label="Buscar clientes"
             />
           </div>

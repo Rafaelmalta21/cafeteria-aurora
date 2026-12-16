@@ -7,6 +7,7 @@ import {
   CheckCircle,
   Info,
   Clock,
+  Zap,
 } from 'lucide-react'
 
 const activityIcons = {
@@ -23,17 +24,49 @@ const statusConfig = {
   danger: { icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-100', label: 'Urgente' },
 }
 
-export default function RecentActivity({ activities, limit = 5 }) {
+export default function RecentActivity({ activities, limit = 5, live = true }) {
   const displayActivities = activities.slice(0, limit)
+
+  if (!activities || activities.length === 0) {
+    return (
+      <div className="card-admin">
+        <div className="p-6 border-b border-marrom-100 flex items-center justify-between">
+          <h2 className="font-display text-lg font-medium text-marrom-900 flex items-center gap-2">
+            Atividade Recente
+            {live && (
+              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-verde-100 text-verde-700">
+                <Zap className="h-3 w-3 animate-pulse" aria-hidden="true" />
+                Ao vivo
+              </span>
+            )}
+          </h2>
+          <button className="btn-ghost text-sm">Ver todas</button>
+        </div>
+        <div className="p-6 text-center">
+          <Clock className="h-12 w-12 text-marrom-300 mx-auto mb-4" aria-hidden="true" />
+          <h3 className="font-display text-lg font-medium text-marrom-900 mb-2">Nenhuma atividade recente</h3>
+          <p className="text-marrom-500">As atividades aparecerão aqui conforme acontecerem</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="card-admin">
       <div className="p-6 border-b border-marrom-100 flex items-center justify-between">
-        <h2 className="font-display text-lg font-medium text-marrom-900">Atividade Recente</h2>
+        <h2 className="font-display text-lg font-medium text-marrom-900 flex items-center gap-2">
+          Atividade Recente
+          {live && (
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-verde-100 text-verde-700">
+              <Zap className="h-3 w-3 animate-pulse" aria-hidden="true" />
+              Ao vivo
+            </span>
+          )}
+        </h2>
         <button className="btn-ghost text-sm">Ver todas</button>
       </div>
       <div className="divide-y divide-marrom-100">
-        {displayActivities.map((activity) => {
+        {displayActivities.map((activity, index) => {
           const actConfig = activityIcons[activity.type] || activityIcons.venda
           const status = statusConfig[activity.status] || statusConfig.info
           const Icon = actConfig.icon
@@ -42,7 +75,10 @@ export default function RecentActivity({ activities, limit = 5 }) {
           return (
             <div
               key={activity.id}
-              className="p-4 hover:bg-marrom-50/50 transition-colors"
+              className={clsx(
+                'p-4 hover:bg-marrom-50/50 transition-colors',
+                index === 0 && 'animate-slide-in'
+              )}
             >
               <div className="flex items-start gap-3">
                 <div

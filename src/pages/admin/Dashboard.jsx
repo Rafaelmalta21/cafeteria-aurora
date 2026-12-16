@@ -10,54 +10,58 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   MoreHorizontal,
+  RefreshCw,
+  TrendingUp as TrendingUpIcon,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import StatCard from '../../components/admin/StatCard'
 import RecentActivity from '../../components/admin/RecentActivity'
 import TopProducts from '../../components/admin/TopProducts'
 import ChartArea from '../../components/admin/ChartArea'
+import { StatCardSkeleton, ChartSkeleton, TopProductsSkeleton, RecentActivitySkeleton } from '../../components/admin/Skeleton'
 
-// Mock data para o dashboard
+// Mock data para o dashboard - Dados realistas de uma cafeteria brasileira
 const mockStats = [
   {
     id: 'vendas',
     title: 'Vendas Hoje',
-    value: 'R$ 2.847,50',
+    value: 'R$ 3.247,80',
     change: '+12.5%',
     changeType: 'increase',
     icon: ShoppingBag,
     color: 'terracota',
-    trend: [45, 52, 38, 65, 78, 82, 95],
+    // Dados por hora (6h às 22h) - pico manhã e tarde
+    trend: [12, 28, 65, 89, 72, 45, 38, 52, 68, 85, 78, 92, 88, 75, 62, 48, 35],
   },
   {
     id: 'pedidos',
     title: 'Pedidos Hoje',
-    value: '147',
+    value: '156',
     change: '+8.2%',
     changeType: 'increase',
     icon: Coffee,
     color: 'verde',
-    trend: [12, 18, 15, 22, 28, 25, 27],
+    trend: [3, 8, 15, 22, 18, 12, 9, 14, 19, 24, 21, 28, 25, 22, 18, 14, 9],
   },
   {
     id: 'clientes',
     title: 'Clientes Ativos',
-    value: '1.234',
+    value: '1.247',
     change: '+3.1%',
     changeType: 'increase',
     icon: Users,
     color: 'azul',
-    trend: [1100, 1120, 1150, 1180, 1200, 1220, 1234],
+    trend: [1100, 1120, 1150, 1180, 1200, 1215, 1228, 1247],
   },
   {
     id: 'fidelidade',
-    title: 'Resgates Fidelidade',
-    value: '23',
-    change: '-2.1%',
-    changeType: 'decrease',
+    title: 'Resgates Hoje',
+    value: '28',
+    change: '+16.7%',
+    changeType: 'increase',
     icon: Gift,
     color: 'amarelo',
-    trend: [18, 22, 25, 28, 24, 26, 23],
+    trend: [18, 22, 25, 28, 24, 26, 28],
   },
 ]
 
@@ -66,17 +70,42 @@ const mockRecentActivity = [
   { id: 2, type: 'cliente', description: 'Novo cliente cadastrado', value: 'Maria Silva', time: '15 min atrás', status: 'info' },
   { id: 3, type: 'fidelidade', description: 'Resgate de recompensa', value: 'Café Grátis - 100 pts', time: '32 min atrás', status: 'warning' },
   { id: 4, type: 'venda', description: 'Venda realizada - Pedido #1246', value: 'R$ 28,00', time: '1 hora atrás', status: 'success' },
-  { id: 4, type: 'estoque', description: 'Alerta de estoque baixo', value: 'Grãos Premium (12 un)', time: '2 horas atrás', status: 'danger' },
-  { id: 5, type: 'cliente', description: 'Aniversariante do dia', value: 'João Santos - 10% off', time: '3 horas atrás', status: 'info' },
+  { id: 5, type: 'estoque', description: 'Alerta de estoque baixo', value: 'Grãos Premium (12 un)', time: '2 horas atrás', status: 'danger' },
+  { id: 6, type: 'cliente', description: 'Aniversariante do dia', value: 'João Santos - 10% off', time: '3 horas atrás', status: 'info' },
+  { id: 7, type: 'venda', description: 'Venda delivery - Pedido #1245', value: 'R$ 67,90', time: '4 horas atrás', status: 'success' },
+  { id: 8, type: 'fidelidade', description: 'Cliente atingiu tier Ouro', value: 'Ana Costa - 300 pts', time: '5 horas atrás', status: 'info' },
 ]
 
 const mockTopProducts = [
-  { id: 1, name: 'Espresso', category: 'Cafés', sold: 89, revenue: 'R$ 889,10', trend: 'up' },
-  { id: 2, name: 'Cappuccino', category: 'Cafés', sold: 67, revenue: 'R$ 804,00', trend: 'up' },
-  { id: 3, name: 'Pão de Queijo', category: 'Salgados', sold: 54, revenue: 'R$ 432,00', trend: 'stable' },
-  { id: 4, name: 'Latte', category: 'Cafés', sold: 43, revenue: 'R$ 516,00', trend: 'down' },
-  { id: 5, name: 'Croissant', category: 'Doces', sold: 38, revenue: 'R$ 456,00', trend: 'up' },
-  { id: 6, name: 'Mocha', category: 'Cafés', sold: 29, revenue: 'R$ 406,00', trend: 'stable' },
+  { id: 1, name: 'Espresso', category: 'Cafés', sold: 94, revenue: 'R$ 940,00', trend: 'up' },
+  { id: 2, name: 'Cappuccino', category: 'Cafés', sold: 72, revenue: 'R$ 864,00', trend: 'up' },
+  { id: 3, name: 'Pão de Queijo', category: 'Salgados', sold: 58, revenue: 'R$ 464,00', trend: 'stable' },
+  { id: 4, name: 'Latte', category: 'Cafés', sold: 47, revenue: 'R$ 564,00', trend: 'down' },
+  { id: 5, name: 'Croissant Manteiga', category: 'Doces', sold: 41, revenue: 'R$ 492,00', trend: 'up' },
+  { id: 6, name: 'Mocha', category: 'Cafés', sold: 33, revenue: 'R$ 462,00', trend: 'stable' },
+  { id: 7, name: 'Pão de Queijo Recheado', category: 'Salgados', sold: 28, revenue: 'R$ 336,00', trend: 'up' },
+  { id: 8, name: 'Brownie', category: 'Doces', sold: 22, revenue: 'R$ 330,00', trend: 'stable' },
+]
+
+// Dados para gráfico de vendas por hora (match com mockStats[0].trend)
+const hourlySalesData = [
+  { hour: '06h', sales: 12 },
+  { hour: '07h', sales: 28 },
+  { hour: '08h', sales: 65 },
+  { hour: '09h', sales: 89 },
+  { hour: '10h', sales: 72 },
+  { hour: '11h', sales: 45 },
+  { hour: '12h', sales: 38 },
+  { hour: '13h', sales: 52 },
+  { hour: '14h', sales: 68 },
+  { hour: '15h', sales: 85 },
+  { hour: '16h', sales: 78 },
+  { hour: '17h', sales: 92 },
+  { hour: '18h', sales: 88 },
+  { hour: '19h', sales: 75 },
+  { hour: '20h', sales: 62 },
+  { hour: '21h', sales: 48 },
+  { hour: '22h', sales: 35 },
 ]
 
 export default function Dashboard() {
@@ -84,6 +113,15 @@ export default function Dashboard() {
   const [stats] = useState(mockStats)
   const [recentActivity] = useState(mockRecentActivity)
   const [topProducts] = useState(mockTopProducts)
+  const [lastUpdated, setLastUpdated] = useState(new Date())
+
+  // Simular atualização automática a cada 30s (demo)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLastUpdated(new Date())
+    }, 30000)
+    return () => clearInterval(interval)
+  }, [])
 
   const periods = [
     { value: 'today', label: 'Hoje' },
@@ -91,6 +129,8 @@ export default function Dashboard() {
     { value: 'month', label: 'Últimos 30 dias' },
     { value: 'year', label: 'Últimos 12 meses' },
   ]
+
+  const formatTime = (date) => date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="space-y-8">
@@ -100,7 +140,7 @@ export default function Dashboard() {
           <h1 className="page-title">Dashboard</h1>
           <p className="page-subtitle">Visão geral do desempenho da cafeteria</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
@@ -113,6 +153,18 @@ export default function Dashboard() {
               </option>
             ))}
           </select>
+          <button
+            onClick={() => setLastUpdated(new Date())}
+            className="btn-ghost p-2 h-9 w-9"
+            aria-label="Atualizar dados"
+            title="Atualizar agora"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span className="hidden sm:block text-xs text-marrom-400 flex items-center gap-1">
+            <TrendingUpIcon className="h-3 w-3 text-verde-500" aria-hidden="true" />
+            Atualizado {formatTime(lastUpdated)}
+          </span>
         </div>
       </div>
 
@@ -130,21 +182,12 @@ export default function Dashboard() {
           <div className="p-6 border-b border-marrom-100">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Hora</h2>
-              <span className="text-xs text-marrom-500 bg-marrom-50 px-2 py-1 rounded-full">Atualizado agora</span>
+              <span className="text-xs text-marrom-500 bg-marrom-50 px-2 py-1 rounded-full">Ao vivo</span>
             </div>
           </div>
           <div className="p-6 h-72">
             <ChartArea
-              data={[
-                { hour: '06h', sales: 12 },
-                { hour: '08h', sales: 28 },
-                { hour: '10h', sales: 45 },
-                { hour: '12h', sales: 67 },
-                { hour: '14h', sales: 52 },
-                { hour: '16h', sales: 38 },
-                { hour: '18h', sales: 41 },
-                { hour: '20h', sales: 25 },
-              ]}
+              data={hourlySalesData}
               color="terracota"
               height={200}
             />

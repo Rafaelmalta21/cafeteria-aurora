@@ -1,6 +1,11 @@
+import { useState, useRef, useEffect } from 'react'
 import { clsx } from 'clsx'
 
 export default function ChartArea({ data, color = 'terracota', height = 200 }) {
+  const [hoveredPoint, setHoveredPoint] = useState(null)
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  const containerRef = useRef(null)
+
   if (!data || data.length === 0) {
     return (
       <div className="flex h-full items-center justify-center text-marrom-400">
@@ -16,14 +21,13 @@ export default function ChartArea({ data, color = 'terracota', height = 200 }) {
   const strokeColor = `var(--color-${color}-500)`
   const fillColor = `var(--color-${color}-100)`
   const gridColor = 'var(--color-marrom-200)'
-  const textColor = 'var(--color-marrom-400)'
 
   // Generate path points
   const points = data.map((item, index) => {
     const x = (index / (data.length - 1)) * 100
     const value = item.sales || item.value || 0
     const y = 100 - ((value - minValue) / range) * 90 // 90% height, 5% padding top/bottom
-    return { x: `${x}%`, y: `${y}%`, value, label: item.hour || item.label || item.name }
+    return { x: `${x}%`, y: `${y}%`, value, label: item.hour || item.label || item.name, rawX: x, rawY: y }
   })
 
   const pathPoints = points.map((p) => `${p.x} ${p.y}`).join(',')
@@ -40,8 +44,38 @@ export default function ChartArea({ data, color = 'terracota', height = 200 }) {
     return { val, y: `${y}%` }
   })
 
+  const handleMouseMove = (e) => {
+    if (!containerRef.current) return
+    const rect = containerRef.current.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    setMousePos({ x, y: e.clientY - rect.top })
+
+    // Find closest point
+    let closest = points[0]
+    let minDist = Infinity
+    points.forEach((p) => {
+      const dist = Math.abs(p.rawX - x)
+      if (dist < minDist) {
+        minDist = dist
+        closest = p
+      }
+    })
+    setHoveredPoint(closest)
+  }
+
+  const handleMouseLeave = () => {
+    setHoveredPoint(null)
+  }
+
   return (
-    <div className="relative w-full h-full" role="img" aria-label={`Gráfico de ${color} mostrando ${data.length} pontos de dados`}>
+    <div
+      ref={containerRef}
+      className="relative w-full h-full"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      role="img"
+      aria-label={`Gráfico de ${color} mostrando ${data.length} pontos de dados`}
+    >
       {/* SVG Chart */}
       <svg
         viewBox="0 0 100 100"
@@ -59,21 +93,12 @@ export default function ChartArea({ data, color = 'terracota', height = 200 }) {
         {/* Grid lines */}
         <g stroke={gridColor} strokeWidth="0.5" opacity="0.5">
           {yLabels.map((label, i) => (
-            <line
-              key={i}
-              x1="0"
-              x2="100%"
-              y1={label.y}
-              y2={label.y}
-            />
+            <line key={i} x1="0" x2="100%" y1={label.y} y2={label.y} />
           ))}
         </g>
 
         {/* Area */}
-        <polygon
-          points={areaPoints}
-          fill={`url(#chart-gradient-${color})`}
-        />
+        <polygon points={areaPoints} fill={`url(#chart-gradient-${color})`} />
 
         {/* Line */}
         <polyline
@@ -85,46 +110,54 @@ export default function ChartArea({ data, color = 'terracota', height = 200 }) {
           points={pathPoints}
         />
 
-        {/* Dots */}
+        {/* Dots - always show for hovered, show all on hover */}
         <g>
           {points.map((point, index) => (
             <circle
               key={index}
               cx={point.x}
               cy={point.y}
-              r="3"
+              r={hoveredPoint && hoveredPoint.rawX === point.rawX ? 5 : 3}
               fill={strokeColor}
               stroke="white"
-              strokeWidth="2"
-              className="hover:r-4 transition-r duration-150"
+              strokeWidth={hoveredPoint && hoveredPoint.rawX === point.rawX ? 3 : 2}
+              className="transition-all duration-150"
             />
           ))}
         </g>
+
+        {/* Vertical indicator line on hover */}
+        {hoveredPoint && (
+          <line
+            x1={hoveredPoint.x}
+            x2={hoveredPoint.x}
+            y1="5%"
+            y2="95%"
+            stroke={strokeColor}
+            strokeWidth="1"
+            strokeDasharray="4,4"
+            opacity="0.5"
+          />
+        )}
       </svg>
 
-      {/* Tooltip */}
-      <div className="pointer-events-none absolute inset-0">
-        {points.map((point, index) => (
-          <div
-            key={index}
-            className="absolute pointer-events-auto"
-            style={{
-              left: `calc(${point.x} - 40px)`,
-              bottom: `calc(${point.y} + 10px)`,
-            }}
-          >
-            <div
-              className={clsx(
-                'absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-marrom-900 text-white text-xs font-medium whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100',
-                'tooltip'
-              )}
-            >
-              {point.label}: {point.value}
-            </div>
-            <div className="relative h-24 w-8 group" />
+      {/* Tooltip - follows mouse */}
+      {hoveredPoint && (
+        <div
+          className="pointer-events-none absolute z-10 px-3 py-2 rounded-lg bg-marrom-900 text-white text-xs font-medium whitespace-nowrap shadow-lg"
+          style={{
+            left: `${Math.max(10, Math.min(90, mousePos.x - 50))}%`,
+            top: `${Math.max(10, mousePos.y - 40)}px`,
+            transform: 'translate(-50%, -100%)',
+          }}
+        >
+          <div className="flex items-center gap-1">
+            <span className="font-medium">{hoveredPoint.label}</span>
+            <span className="text-terracota-200">•</span>
+            <span>{hoveredPoint.value}</span>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
 
       {/* X-axis labels */}
       <div className="absolute bottom-0 left-0 right-0 flex justify-between px-1 -translate-y-1/2" aria-hidden="true">
