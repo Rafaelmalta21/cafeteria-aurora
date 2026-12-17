@@ -1,25 +1,16 @@
 import { useState, useEffect } from 'react'
 import {
-  TrendingUp,
-  TrendingDown,
   Users,
   ShoppingBag,
   Gift,
   Coffee,
-  Clock,
-  ArrowUpRight,
-  ArrowDownRight,
-  MoreHorizontal,
   RefreshCw,
   TrendingUp as TrendingUpIcon,
 } from 'lucide-react'
-import { clsx } from 'clsx'
 import StatCard from '../../components/admin/StatCard'
 import RecentActivity from '../../components/admin/RecentActivity'
 import TopProducts from '../../components/admin/TopProducts'
 import ChartArea from '../../components/admin/ChartArea'
-import ChartBar from '../../components/admin/ChartBar'
-import { StatCardSkeleton, ChartSkeleton, TopProductsSkeleton, RecentActivitySkeleton } from '../../components/admin/Skeleton'
 
 // Mock data para o dashboard - Dados realistas de uma cafeteria brasileira
 const mockStats = [
@@ -31,7 +22,6 @@ const mockStats = [
     changeType: 'increase',
     icon: ShoppingBag,
     color: 'terracota',
-    // Dados por hora (6h às 22h) - pico manhã e tarde
     trend: [12, 28, 65, 89, 72, 45, 38, 52, 68, 85, 78, 92, 88, 75, 62, 48, 35],
   },
   {
@@ -88,7 +78,7 @@ const mockTopProducts = [
   { id: 8, name: 'Brownie', category: 'Doces', sold: 22, revenue: 'R$ 330,00', trend: 'stable' },
 ]
 
-// Dados para gráfico de vendas por hora (match com mockStats[0].trend)
+// Dados do gráfico de vendas por hora
 const hourlySalesData = [
   { hour: '06h', sales: 12 },
   { hour: '07h', sales: 28 },
@@ -131,91 +121,84 @@ export default function Dashboard() {
     { value: 'year', label: 'Últimos 12 meses' },
   ]
 
-  const formatTime = (date) => date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  const formatTime = (date) =>
+      date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="page-header flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <h1 className="page-title">Dashboard</h1>
-          <p className="page-subtitle">Visão geral do desempenho da cafeteria</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="input-field w-auto px-3 py-2 text-sm"
-            aria-label="Período do relatório"
-          >
-            {periods.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-          <button
-            onClick={() => setLastUpdated(new Date())}
-            className="btn-ghost p-2 h-9 w-9"
-            aria-label="Atualizar dados"
-            title="Atualizar agora"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <span className="hidden sm:block text-xs text-marrom-400 flex items-center gap-1">
+      <div className="space-y-8">
+        {/* Header */}
+        <div className="page-header flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <h1 className="page-title">Dashboard</h1>
+            <p className="page-subtitle">Visão geral do desempenho da cafeteria</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <select
+                value={selectedPeriod}
+                onChange={(e) => setSelectedPeriod(e.target.value)}
+                className="input-field w-auto px-3 py-2 text-sm"
+                aria-label="Período do relatório"
+            >
+              {periods.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+              ))}
+            </select>
+            <button
+                onClick={() => setLastUpdated(new Date())}
+                className="btn-ghost p-2 h-9 w-9"
+                aria-label="Atualizar dados"
+                title="Atualizar agora"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className="hidden sm:flex items-center gap-1 text-xs text-marrom-400">
             <TrendingUpIcon className="h-3 w-3 text-verde-500" aria-hidden="true" />
             Atualizado {formatTime(lastUpdated)}
           </span>
+          </div>
         </div>
-      </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {stats.map((stat) => (
-          <StatCard key={stat.id} stat={stat} />
-        ))}
-      </div>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {stats.map((stat) => (
+              <StatCard key={stat.id} stat={stat} />
+          ))}
+        </div>
 
-      {/* Charts & Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Vendas Chart */}
-        <div className="card-admin">
-          <div className="p-6 border-b border-marrom-100">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Hora</h2>
-              <span className="text-xs text-marrom-500 bg-marrom-50 px-2 py-1 rounded-full">Ao vivo</span>
+        {/* Charts & Tables */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Vendas Chart */}
+          <div className="card-admin">
+            <div className="p-6 border-b border-marrom-100">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Hora</h2>
+                <span className="text-xs text-marrom-500 bg-marrom-50 px-2 py-1 rounded-full">Ao vivo</span>
+              </div>
+            </div>
+            <div className="p-6 h-72">
+              <ChartArea data={hourlySalesData} color="terracota" />
             </div>
           </div>
-          <div className="p-6 h-72">
-            <ChartBar
-              data={hourlySalesData}
-              color="terracota"
-              height={200}
-              showValues={true}
-            />
+
+          {/* Categorias Chart */}
+          <div className="card-admin">
+            <div className="p-6 border-b border-marrom-100">
+              <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Categoria</h2>
+            </div>
+            <div className="p-6 h-72">
+              <CategoryChart />
+            </div>
           </div>
         </div>
 
-        {/* Categorias Chart */}
-        <div className="card-admin">
-          <div className="p-6 border-b border-marrom-100">
-            <h2 className="font-display text-lg font-medium text-marrom-900">Vendas por Categoria</h2>
-          </div>
-          <div className="p-6 h-72">
-            <CategoryChart />
-          </div>
+        {/* Bottom Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <RecentActivity activities={recentActivity} />
+          <TopProducts products={topProducts} />
         </div>
       </div>
-
-      {/* Bottom Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Activity */}
-        <RecentActivity activities={recentActivity} />
-
-        {/* Top Products */}
-        <TopProducts products={topProducts} />
-      </div>
-    </div>
   )
 }
 
@@ -231,28 +214,28 @@ function CategoryChart() {
   const total = categories.reduce((sum, cat) => sum + cat.value, 0)
 
   return (
-    <div className="space-y-4">
-      {categories.map((cat) => (
-        <div key={cat.name} className="space-y-1">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium text-marrom-900">{cat.name}</span>
-            <span className="text-marrom-500">{cat.value}%</span>
-          </div>
-          <div className="h-2 bg-marrom-100 rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-1000"
-              style={{
-                width: `${cat.value}%`,
-                backgroundColor: `var(--color-${cat.color}-500)`,
-              }}
-            />
-          </div>
+      <div className="space-y-4">
+        {categories.map((cat) => (
+            <div key={cat.name} className="space-y-1">
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium text-marrom-900">{cat.name}</span>
+                <span className="text-marrom-500">{cat.value}%</span>
+              </div>
+              <div className="h-2 bg-marrom-100 rounded-full overflow-hidden">
+                <div
+                    className="h-full rounded-full transition-all duration-1000"
+                    style={{
+                      width: `${cat.value}%`,
+                      backgroundColor: `var(--color-${cat.color}-500)`,
+                    }}
+                />
+              </div>
+            </div>
+        ))}
+        <div className="pt-4 border-t border-marrom-100 flex items-center justify-between text-sm">
+          <span className="text-marrom-500">Total de vendas</span>
+          <span className="font-medium text-marrom-900">{total}%</span>
         </div>
-      ))}
-      <div className="pt-4 border-t border-marrom-100 flex items-center justify-between text-sm">
-        <span className="text-marrom-500">Total de vendas</span>
-        <span className="font-medium text-marrom-900">{total}%</span>
       </div>
-    </div>
   )
 }
