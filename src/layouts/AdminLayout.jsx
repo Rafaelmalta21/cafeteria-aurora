@@ -19,11 +19,14 @@ import {
   WifiOff,
   Search,
   Command,
+  AlertTriangle,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { storeConfig } from '../config/store'
 import { useTitle } from '../hooks/useTitle'
 import { useToast } from '../hooks/useToast'
+import { useGlobalShortcuts } from '../hooks/useKeyboardShortcuts'
+import { ErrorBoundary } from '../components/admin/ErrorBoundary'
 
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -51,6 +54,23 @@ export default function AdminLayout() {
   const location = useLocation()
   const { updateTitle } = useTitle()
   const { success, error, warning, info } = useToast()
+
+  // Global keyboard shortcuts
+  useGlobalShortcuts({
+    onSearch: () => {
+      const searchInput = document.querySelector('input[aria-label*="Buscar"], input[placeholder*="Buscar"]')
+      if (searchInput) {
+        searchInput.focus()
+        searchInput.select()
+      }
+    },
+    onCloseModals: () => {
+      if (mobileSidebarOpen) setMobileSidebarOpen(false)
+    },
+    onNewItem: () => {
+      // Could trigger new item creation based on current route
+    },
+  })
 
   // Page transition state
   const [pageKey, setPageKey] = useState(0)
@@ -91,28 +111,6 @@ export default function AdminLayout() {
     // Trigger page transition animation
     setPageKey(prev => prev + 1)
   }, [location.pathname, updateTitle])
-
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      // Cmd/Ctrl + K -> Focus search (if on page with search)
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault()
-        const searchInput = document.querySelector('input[aria-label*="Buscar"], input[placeholder*="Buscar"]')
-        if (searchInput) {
-          searchInput.focus()
-          searchInput.select()
-        }
-      }
-      // Escape -> Close modals/sidebars
-      if (e.key === 'Escape') {
-        if (mobileSidebarOpen) setMobileSidebarOpen(false)
-        // Could also close modals here via a context
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [mobileSidebarOpen])
 
   // Initial mount for loading splash
   useEffect(() => {
@@ -301,7 +299,9 @@ export default function AdminLayout() {
             className="animate-fade-in"
             role="main"
           >
-            <Outlet />
+            <ErrorBoundary>
+              <Outlet />
+            </ErrorBoundary>
           </div>
         </div>
       </main>
